@@ -1,0 +1,75 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Databases
+*.db
+*.sqlite
+*.sqlite3
+database/attendance.db
+
+# Logs
+logs/
+*.log
+
+# Model weights (可选，根据需要)
+ml_models/*/weights/
+!ml_models/*/weights/.gitkeep
+
+# Data (可选，根据需要)
+datasets/raw_data/
+datasets/preprocessed_data/
+!datasets/raw_data/.gitkeep
+!datasets/preprocessed_data/.gitkeep
+
+# Frontend
+frontend/node_modules/
+frontend/npm-debug.log*
+frontend/.env.local
+frontend/.env.*.local
+
+# OS
+.DS_Store
+Thumbs.db
+
+# 临时文件
+*.tmp
+*.bak
+*.swp
+
+# 环境文件
+.env
+.env.local
+.env.*.local

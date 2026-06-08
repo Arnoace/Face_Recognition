@@ -1,0 +1,85 @@
+# 系统配置文件
+
+# 后端服务配置
+backend:
+  host: "0.0.0.0"
+  port: 8000
+  debug: true
+  api_prefix: "/api/v1"
+
+# 数据库配置
+database:
+  type: "sqlite"
+  path: "../database/attendance.db"
+  echo: false
+
+# 模型配置
+models:
+  # 模型1配置
+  model_1:
+    name: "Model 1"
+    version: "1.0"
+    enabled: true
+    weight: 0.33
+    model_path: "../ml_models/model_1/weights/"
+    input_size: 224
+    feature_dim: 512
+    threshold: 0.6
+  
+  # 模型2配置
+  model_2:
+    name: "Model 2"
+    version: "1.0"
+    enabled: true
+    weight: 0.33
+    model_path: "../ml_models/model_2/weights/"
+    input_size: 112
+    feature_dim: 512
+    threshold: 0.6
+  
+  # 模型3配置
+  model_3:
+    name: "Model 3"
+    version: "1.0"
+    enabled: true
+    weight: 0.34
+    model_path: "../ml_models/model_3/weights/"
+    input_size: 160
+    feature_dim: 512
+    threshold: 0.6
+
+# 数据预处理配置
+preprocessing:
+  face_detection:
+    method: "mtcnn"  # 或 "retinaface"
+    min_face_size: 20
+  face_alignment:
+    enabled: true
+    method: "dlib"  # 或 "face_alignment"
+  normalization:
+    method: "whitening"
+    target_size: [224, 224]
+  data_augmentation:
+    enabled: true
+    random_flip: true
+    random_rotation: 10
+    random_brightness: 0.2
+
+# 数据路径配置
+data_paths:
+  raw_data: "../datasets/raw_data"
+  preprocessed_data: "../datasets/preprocessed_data"
+  test_set: "../datasets/test_set"
+  
+# 日志配置
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file: "../logs/system.log"
+
+# 考勤系统配置
+attendance:
+  recognition_threshold: 0.6
+  max_recognition_time: 5.0  # 秒
+  daily_check_in_window: [7, 12]  # 上班打卡时间窗口
+  daily_check_out_window: [17, 20]  # 下班打卡时间窗口

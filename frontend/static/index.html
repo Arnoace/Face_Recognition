@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>人脸识别考勤系统</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <span class="logo-icon">👤</span>
+                人脸识别考勤系统
+            </div>
+            <ul class="nav-menu">
+                <li><a href="#" data-page="main" class="nav-link active">主页</a></li>
+                <li class="dropdown">
+                    <a href="#" class="nav-link dropdown-toggle">模型选择 ▼</a>
+                    <ul class="dropdown-menu">
+                        <li><a href="#" data-model="model_1" class="model-selector">模型 1 (杨晓璐)</a></li>
+                        <li><a href="#" data-model="model_2" class="model-selector">模型 2 (王晓梅)</a></li>
+                        <li><a href="#" data-model="model_3" class="model-selector">模型 3 (李欣媛)</a></li>
+                    </ul>
+                </li>
+                <li><a href="#" data-page="comparison" class="nav-link">准确度对比</a></li>
+                <li><a href="#" data-page="addemployee" class="nav-link">新增员工</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- 主容器 -->
+    <div class="container">
+        <!-- 主页面 -->
+        <div id="main-page" class="page active">
+            <!-- 模型指示器 -->
+            <div class="model-indicator">
+                当前模型: <span id="current-model-display">模型 3</span>
+                <span class="model-version">v1.0</span>
+            </div>
+
+            <!-- 主内容区域 -->
+            <div class="main-content">
+                <!-- 摄像头区域 -->
+                <div class="camera-section">
+                    <div class="camera-container">
+                        <video id="camera-video" playsinline></video>
+                        <canvas id="camera-canvas" style="display:none;"></canvas>
+                        <div class="camera-overlay">
+                            <div class="face-frame"></div>
+                            <span class="camera-status">准备就绪</span>
+                        </div>
+                        <div class="camera-controls">
+                            <button id="start-camera" class="btn btn-primary">
+                                <span class="btn-icon">📹</span> 打开摄像头
+                            </button>
+                            <button id="stop-camera" class="btn btn-secondary" style="display:none;">
+                                <span class="btn-icon">⏹</span> 关闭摄像头
+                            </button>
+                            <button id="capture-button" class="btn btn-success" style="display:none;">
+                                <span class="btn-icon">📸</span> 拍照
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 签到签退区域 -->
+                <div class="attendance-section">
+                    <div class="section-title">
+                        <span class="title-icon">⏰</span>
+                        签到签退
+                    </div>
+                    <div class="attendance-controls">
+                        <div class="recognition-result">
+                            <div id="recognition-status" class="status-box pending">
+                                识别结果: 待识别
+                            </div>
+                            <div id="recognition-details" class="details-box">
+                                <p>置信度: -- %</p>
+                                <p>使用模型: --</p>
+                            </div>
+                        </div>
+                        <div class="attendance-buttons">
+                            <button id="check-in-btn" class="btn btn-checkin">
+                                <span class="btn-icon">📍</span> 签到
+                            </button>
+                            <button id="check-out-btn" class="btn btn-checkout">
+                                <span class="btn-icon">📤</span> 签退
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 考勤记录区域 -->
+                <div class="records-section">
+                    <div class="section-title">
+                        <span class="title-icon">📋</span>
+                        考勤记录
+                    </div>
+                    <div class="records-controls">
+                        <input type="date" id="record-date" class="input-date">
+                        <button id="query-records-btn" class="btn btn-info">查询</button>
+                    </div>
+                    <div class="records-table">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>员工ID</th>
+                                    <th>员工名称</th>
+                                    <th>签到时间</th>
+                                    <th>签退时间</th>
+                                    <th>状态</th>
+                                    <th>置信度</th>
+                                </tr>
+                            </thead>
+                            <tbody id="records-tbody">
+                                <tr class="empty-row">
+                                    <td colspan="6">暂无记录</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 准确度对比页面 -->
+        <div id="comparison-page" class="page">
+            <div class="comparison-container">
+                <div class="section-title">
+                    <span class="title-icon">📊</span>
+                    模型准确度对比
+                </div>
+                
+                <div class="comparison-controls">
+                    <button id="load-comparison-btn" class="btn btn-primary">加载对比数据</button>
+                </div>
+
+                <!-- 性能指标 -->
+                <div class="performance-grid">
+                    <div class="performance-card">
+                        <h3>模型 1</h3>
+                        <div class="metric">
+                            <span class="metric-label">准确率</span>
+                            <span id="model1-accuracy" class="metric-value">--</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">精准率</span>
+                            <span id="model1-precision" class="metric-value">--</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">召回率</span>
+                            <span id="model1-recall" class="metric-value">--</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">推理时间</span>
+                            <span id="model1-time" class="metric-value">-- ms</span>
+                        </div>
+                    </div>
+
+                    <div class="performance-card">
+                        <h3>模型 2</h3>
+                        <div class="metric">
+                            <span class="metric-label">准确率</span>
+                            <span id="model2-accuracy" class="metric-value">--</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">精准率</span>
+                            <span id="model2-precision" class="metric-value">--</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">召回率</span>
+                            <span id="model2-recall" class="metric-value">--</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">推理时间</span>
+                            <span id="model2-time" class="metric-value">-- ms</span>
+                        </div>
+                    </div>
+
+                    <div class="performance-card highlighted">
+                        <div class="badge">推荐</div>
+                        <h3>模型 3</h3>
+                        <div class="metric">
+                            <span class="metric-label">准确率</span>
+                            <span id="model3-accuracy" class="metric-value">--</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">精准率</span>
+                            <span id="model3-precision" class="metric-value">--</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">召回率</span>
+                            <span id="model3-recall" class="metric-value">--</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">推理时间</span>
+                            <span id="model3-time" class="metric-value">-- ms</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 对比图表 -->
+                <div class="chart-container">
+                    <canvas id="comparison-chart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- 新增员工页面 -->
+        <div id="addemployee-page" class="page">
+            <div class="addemployee-container">
+                <div class="section-title">
+                    <span class="title-icon">➕</span>
+                    新增员工
+                </div>
+
+                <div class="add-employee-form">
+                    <div class="form-group">
+                        <label for="employee-id">员工ID:</label>
+                        <input type="text" id="employee-id" placeholder="输入员工ID" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="employee-name">员工名称:</label>
+                        <input type="text" id="employee-name" placeholder="输入员工名称" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="employee-department">部门:</label>
+                        <select id="employee-department" required>
+                            <option value="">-- 选择部门 --</option>
+                            <option value="研发部">研发部</option>
+                            <option value="市场部">市场部</option>
+                            <option value="销售部">销售部</option>
+                            <option value="人力资源部">人力资源部</option>
+                            <option value="财务部">财务部</option>
+                            <option value="运维部">运维部</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="employee-photo">员工照片:</label>
+                        <div class="photo-upload">
+                            <input type="file" id="employee-photo" accept="image/*" required>
+                            <div id="photo-preview" class="photo-preview">
+                                <span class="preview-placeholder">📷 选择照片</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button id="capture-employee-photo" class="btn btn-primary">
+                            <span class="btn-icon">📸</span> 拍照
+                        </button>
+                        <button id="submit-employee" class="btn btn-success">
+                            <span class="btn-icon">✅</span> 保存员工
+                        </button>
+                        <button id="clear-employee-form" class="btn btn-secondary">
+                            <span class="btn-icon">🔄</span> 清空
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 员工列表 -->
+                <div class="employee-list-section">
+                    <div class="section-title">
+                        <span class="title-icon">👥</span>
+                        员工列表
+                    </div>
+                    <div class="employee-list">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>员工ID</th>
+                                    <th>名称</th>
+                                    <th>部门</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="employee-tbody">
+                                <tr class="empty-row">
+                                    <td colspan="4">暂无员工</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 消息提示 -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- 加载指示 -->
+    <div id="loading-indicator" class="loading-indicator" style="display:none;">
+        <div class="spinner"></div>
+        <p>处理中...</p>
+    </div>
+
+    <!-- 脚本 -->
+    <script src="/static/js/api.js"></script>
+    <script src="/static/js/camera.js"></script>
+    <script src="/static/js/main.js"></script>
+</body>
+</html>
