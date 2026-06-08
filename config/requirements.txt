@@ -18,7 +18,7 @@ tensorflow==2.14.0
 
 # Database
 sqlalchemy==2.0.23
-sqlite3
+
 
 # API and utilities
 requests==2.31.0
